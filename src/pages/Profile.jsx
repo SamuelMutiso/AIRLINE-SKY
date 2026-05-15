@@ -1,93 +1,69 @@
 import { useState, useEffect } from 'react';
-import { User, Mail, Award, MapPin, Settings, ChevronRight } from 'lucide-react';
+import { Award, MapPin, ChevronRight } from 'lucide-react';
 
 export default function Profile() {
-  // STATE: 'users' holds the full squad list, 'currentUser' holds the selected person
   const [users, setUsers] = useState([]);
   const [currentUser, setCurrentUser] = useState(null);
 
-  // READ: Initial data fetch from the /users endpoint
   useEffect(() => {
     fetch("http://localhost:3001/users")
       .then(res => res.json())
       .then(data => {
         setUsers(data);
-        // INITIALIZATION: Automatically selecting the first user (Sam) as default
         setCurrentUser(data[0]); 
       });
   }, []);
 
-  /**
-   * LOADING GUARD
-   * Since 'fetch' is asynchronous, 'currentUser' is null for the first few milliseconds.
-   * This prevent the app from crashing by checking if data exists before rendering.
-   */
-  if (!currentUser) return <div className="p-20 text-center font-black animate-pulse">LOADING SQUAD...</div>;
+  if (!currentUser) return <div className="p-16 text-center text-sm font-semibold tracking-wide">Initializing identity files...</div>;
 
   return (
-    <div className="flex gap-10">
-      {/* SIDEBAR: The Team Switcher Logic */}
-      <div className="w-64 space-y-4">
-        <h3 className="text-[10px] font-black uppercase text-slate-400 tracking-[0.2em] px-4">SkyBound Squad</h3>
-        <div className="bg-white rounded-[2rem] border border-slate-100 p-2 shadow-sm">
+    <div className="flex flex-col md:flex-row gap-8 items-start">
+      {/* SQUAD SELECTION */}
+      <div className="w-full md:w-64 space-y-3">
+        <h3 className="text-xs font-bold uppercase text-slate-400 tracking-wider px-2">Operational Nodes</h3>
+        <div className="bg-white rounded-xl border border-slate-200 p-2 shadow-sm space-y-1">
           {users.map(u => (
             <button 
               key={u.id}
-              // TRIGGER: Clicking a teammate updates the global 'currentUser' state
               onClick={() => setCurrentUser(u)}
-              className={`w-full flex items-center gap-3 p-3 rounded-2xl transition-all ${
-                // DYNAMIC STYLING: Highlights the active squad member
-                currentUser.id === u.id ? 'bg-sky-50 text-sky-600 shadow-inner' : 'text-slate-400 hover:bg-slate-50'
+              className={`w-full flex items-center gap-3 p-3 rounded-lg text-sm font-semibold transition-colors ${
+                currentUser.id === u.id ? 'bg-sky-50 text-sky-600' : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
               }`}
             >
-              <img src={u.avatar} className="w-8 h-8 rounded-lg object-cover" />
-              {/* LOGIC: Using .split() to only show the first name for a cleaner UI */}
-              <span className="text-xs font-black text-left flex-1">{u.name.split(' ')[0]}</span>
+              <img src={u.avatar} className="w-7 h-7 rounded object-cover" alt="" />
+              <span className="flex-1 text-left">{u.name.split(' ')[0]}</span>
               {currentUser.id === u.id && <ChevronRight size={14} />}
             </button>
           ))}
         </div>
       </div>
 
-      {/* MAIN VIEW: Renders based on whichever user is in 'currentUser' state */}
-      <div className="flex-1 space-y-10">
-        <div className="bg-white rounded-[3rem] border border-slate-100 overflow-hidden shadow-sm">
-          {/* ... Header Visuals ... */}
-          <div className="px-12 pb-12">
-            <div className="relative -mt-16 mb-6">
-              <img 
-                src={currentUser.avatar} 
-                alt="Profile" 
-                className="w-32 h-32 rounded-[2.5rem] border-8 border-white shadow-xl object-cover"
-              />
-              {/* ONLINE STATUS INDICATOR */}
-              <div className="absolute bottom-0 left-24 bg-emerald-500 border-4 border-white w-8 h-8 rounded-full"></div>
-            </div>
+      {/* COMPONENT SUMMARY BOARD */}
+      <div className="flex-1 w-full bg-white rounded-xl border border-slate-200 p-8 shadow-sm space-y-6">
+        <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
+          <img 
+            src={currentUser.avatar} 
+            alt="Node User Avatar" 
+            className="w-24 h-24 rounded-xl border border-slate-200 object-cover shadow-sm"
+          />
+          <div className="space-y-2 py-1">
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{currentUser.name}</h1>
+            <p className="text-slate-500 font-medium flex items-center justify-center sm:justify-start gap-1.5 text-sm">
+              <MapPin size={15} className="text-slate-400" /> Lead Operations Hub, Nairobi
+            </p>
+          </div>
+        </div>
 
-            {/* DYNAMIC DATA BINDING: Using {} to inject current user's variables */}
-            <div className="flex justify-between items-end">
-              <div className="space-y-1">
-                <h1 className="text-3xl font-black text-slate-900 tracking-tighter">{currentUser.name}</h1>
-                <p className="text-slate-400 font-bold flex items-center gap-2 text-sm">
-                  <MapPin size={16} /> SkyBound HQ, Nairobi
-                </p>
-              </div>
-            </div>
-
-            {/* MILEAGE & TIER DASHBOARD */}
-            <div className="grid grid-cols-3 gap-6 mt-12 pt-12 border-t border-slate-50">
-              <div className="space-y-1">
-                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Membership</p>
-                <p className="text-sky-600 font-black flex items-center gap-2">
-                  <Award size={18} /> {currentUser.tier}
-                </p>
-              </div>
-              {/* miles formatting: simply displaying the string from db.json */}
-              <div className="space-y-1">
-                <p className="text-[10px] font-black uppercase text-slate-400 tracking-widest">Total Miles</p>
-                <p className="text-slate-900 font-black italic">{currentUser.totalMiles} km</p>
-              </div>
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-slate-100">
+          <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Clearance Tier</span>
+            <span className="text-sky-600 font-bold text-base flex items-center gap-1.5">
+              <Award size={16} /> {currentUser.tier}
+            </span>
+          </div>
+          <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Database Performance Ledger</span>
+            <span className="text-slate-800 font-bold text-base">{currentUser.totalMiles} Metric Units</span>
           </div>
         </div>
       </div>
